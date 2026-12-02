@@ -436,8 +436,10 @@ needed to make foldr/build forms efficient are turned off, we'll get reasonably
 efficient translations anyway.
 -}
 
+#if !MIN_VERSION_GLASGOW_HASKELL(9,14,0,0)
 instance Semigroup (NonEmpty a) where
         (a :| as) <> ~(b :| bs) = a :| (as ++ b : bs)
+#endif
 
 -- | @since base-4.9.0.0
 instance Semigroup b => Semigroup (a -> b) where
@@ -1245,6 +1247,7 @@ instance Eq a => Eq (NonEmpty a) where
 
 infixr 5 :|
 
+#if !MIN_VERSION_GLASGOW_HASKELL(9,14,0,0)
 -- | @since 4.9.0.0
 instance Functor NonEmpty where
   fmap f (a :| as) = f a :| fmap f as
@@ -1262,3 +1265,4 @@ instance Monad NonEmpty where
     where b :| bs = f a
           bs' = as >>= toList . f
           toList (c :| cs) = c : cs
+#endif
