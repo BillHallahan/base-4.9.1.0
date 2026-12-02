@@ -95,10 +95,11 @@ module Control.Exception.Base (
            irrefutPatError,
 --         runtimeError,
 --         nonExhaustiveGuardsError, 
-           patError
+           patError,
 --         , noMethodBindingError,
 --         absentError, typeError,
 --         nonTermination, nestedAtomically,
+           impossibleError
   ) where
 -- 
 import GHC.Base
@@ -377,6 +378,10 @@ recConError              s = throw (RecConError      (untangle s "Missing field 
 noMethodBindingError     s = throw (NoMethodError    (untangle s "No instance nor default method for class operation"))
 patError                 s = throw (PatternMatchFail (untangle s "Non-exhaustive patterns in"))
 typeError                s = throw (TypeError        "")--(unpackCStringUtf8# s))
+
+impossibleError :: Addr# -> a   -- All take a UTF8-encoded C string
+impossibleError             s = errorWithoutStackTrace "" -- (unpackCStringUtf8# s)                   -- No location info unfortunately
+
 -- 
 -- -- GHC's RTS calls this
 -- nonTermination :: SomeException
