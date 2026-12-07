@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE DeriveDataTypeable #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE Trustworthy #-} -- can't use Safe due to IsList instance
@@ -101,8 +102,12 @@ import           Prelude             hiding (break, cycle, drop, dropWhile,
                                       unzip, zip, zipWith, (!!))
 import qualified Prelude
 
-import           Control.Applicative (Alternative, many)
-import           Control.Monad       (ap)
+#if MIN_VERSION_GLASGOW_HASKELL(9,14,0,0)
+import GHC.Base (Semigroup (..))
+#endif
+
+import           Control.Applicative (Applicative (..), Alternative, many)
+import           Control.Monad
 import           Control.Monad.Fix
 import           Control.Monad.Zip   (MonadZip(..))
 -- import           Data.Data           (Data)
@@ -470,3 +475,26 @@ sortBy f = lift (List.sortBy f)
 -- > sortBy . comparing
 sortWith :: Ord o => (a -> o) -> NonEmpty a -> NonEmpty a
 sortWith = sortBy . comparing
+
+#if MIN_VERSION_GLASGOW_HASKELL(9,14,0,0)
+instance Semigroup (NonEmpty a) where
+      (a :| as) <> ~(b :| bs) = a :| (as ++ b : bs)
+
+-- | @since 4.9.0.0
+instance Functor NonEmpty where
+  fmap f (a :| as) = f a :| fmap f as
+  b <$ (_ :| as)   = b   :| (b <$ as)
+
+-- | @since 4.9.0.0
+instance Applicative NonEmpty where
+  pure a = a :| []
+  (<*>) = ap
+  liftA2 = liftM2
+
+-- | @since 4.9.0.0
+instance Monad NonEmpty where
+  (a :| as) >>= f = b :| (bs ++ bs')
+    where b :| bs = f a
+          bs' = as >>= toList . f
+          toList (c :| cs) = c : cs
+#endif

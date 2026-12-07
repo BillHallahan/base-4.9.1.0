@@ -497,8 +497,10 @@ odd    =  not . even
 -- -------------------------------------------------------
 -- -- | raise a number to a non-negative integral power
 {-# SPECIALISE [1] (^) ::
-        Integer -> Integer -> Integer,
-        Integer -> Int -> Integer,
+        Integer -> Integer -> Integer #-}
+{-# SPECIALISE [1] (^) ::
+        Integer -> Int -> Integer #-}
+{-# SPECIALISE [1] (^) ::
         Int -> Int -> Int #-}
 {-# INLINABLE [1] (^) #-}    -- See Note [Inlining (^)]
 (^) :: (Num a, Integral b) => a -> b -> a
